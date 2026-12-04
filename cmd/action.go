@@ -16,7 +16,7 @@ import (
 
 var CliAction = func(ctx *cli.Context) error {
 	if Server {
-		_, err := server.Server()
+		_, err := server.Server(true)
 		if err != nil {
 			fmt.Print(err)
 		}

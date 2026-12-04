@@ -27,10 +27,9 @@ type ReverseProxy struct {
 // ReverseProxies Reverse to the map such as ReverseProxies[<domain nane>]ReverseProxy type
 var ReverseProxies map[string]ReverseProxy
 
-func Server() (*gin.Engine, error) {
+func Server(message bool) (*gin.Engine, error) {
 
-	// disable terminal output
-	//gin.SetMode(gin.ReleaseMode)
+	gin.SetMode(gin.ReleaseMode)
 
 	r := gin.New()
 	r.Use(gin.Recovery())
@@ -255,16 +254,24 @@ func Server() (*gin.Engine, error) {
 	//
 	//})
 
+	// Run gin server on the specified port
+	go r.Run(":" + config.ServerPort)
+
 	// Remove nodes currently not pingable
 	clientIPTable.RemoveOfflineNodes()
+
+	if message {
+		fmt.Println("NAT traversal started (Please wait) .....")
+	}
 
 	err = SetupServerCurrentMachine()
 	if err != nil {
 		return nil, err
 	}
 
-	// Run gin server on the specified port
-	go r.Run(":" + config.ServerPort)
+	if message {
+		fmt.Println("NAT traversal completed (Successfully started)")
+	}
 
 	// Start the CRON jobs on the server side
 	// go CRON()
@@ -287,11 +294,6 @@ func SetupServerCurrentMachine() error {
 		return err
 	}
 
-	// If there is a proxy port specified
-	// then starts the FRP server
-	//if config.FRPServerPort != "0" {
-	//	go frp.StartFRPProxyFromRandom()
-	//}
 	// Remove current name from the IP table
 	err = p2p.RemoveIPTableEntry(config.MachineName)
 	if err != nil {
@@ -373,19 +375,23 @@ func SetupServerCurrentMachine() error {
 		return err
 	}
 
-	// update ip table
-	go func() error {
-		err := clientIPTable.UpdateIpTableListClient()
-		if err != nil {
-			fmt.Println(err)
-			return err
-		}
-		return nil
-	}()
-
 	if config.ProxyPort != "" {
 		go ProxyRun(config.ProxyPort)
 	}
+
+	time.Sleep(5 * time.Second)
+
+	clientIPTable.UpdateIpTableListClient()
+
+	// update ip table
+	//go func() error {
+	//	err := clientIPTable.UpdateIpTableListClient()
+	//	if err != nil {
+	//		fmt.Println(err)
+	//		return err
+	//	}
+	//	return nil
+	//}()
 
 	return nil
 }
@@ -437,7 +443,7 @@ func MapPort(port string, domainName string, udp bool) (string, string, string, 
 		if err != nil {
 			return "", "", "", err
 		}
-		// Create 3 second delay to allow FRP server to start
+		// Create 5 second delay to allow FRP server to start
 		time.Sleep(5 * time.Second)
 		// Starts FRP as a client with
 		proxyPort, err := frp.StartFRPClientForServer(lowestLatencyIpAddress.Ipv4, serverPort, port, "", udp)

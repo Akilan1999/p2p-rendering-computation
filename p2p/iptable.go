@@ -72,27 +72,6 @@ func ReadIpTable() (*IpAddresses, error) {
 	// jsonFile's content into 'users' which we defined above
 	json.Unmarshal(byteValue, &ipAddresses)
 
-	var PublicIP IpAddress
-
-	ipv6, err := GetCurrentIPV6()
-	if err != nil {
-		return nil, err
-	}
-
-	ip, err := CurrentPublicIP()
-	if err != nil {
-		return nil, err
-	}
-	PublicIP.Ipv4 = ip
-	PublicIP.Ipv6 = ipv6
-	PublicIP.ServerPort = config.ServerPort
-	PublicIP.Name = config.MachineName
-	PublicIP.NAT = config.BehindNAT
-	PublicIP.EscapeImplementation = "None"
-
-	// Updates current machine IP address to the IP table
-	ipAddresses.IpAddress = append(ipAddresses.IpAddress, PublicIP)
-
 	//before writing to iptable ensures the duplicates are removed
 	if err = ipAddresses.RemoveDuplicates(); err != nil {
 		return nil, err

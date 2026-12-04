@@ -179,17 +179,17 @@ func (s *IpAddress) PingTest() error {
 }
 
 //func PingTest(url string) error {
-//    sTime := time.Now()
-//    resp, err := http.Get(url)
-//    fTime := time.Now()
-//    if err != nil || resp.StatusCode != 200 {
-//        return errors.New("Node not found")
-//    }
-//    l := time.Duration(4 * time.Second) // 4sec
-//    if fTime.Sub(sTime) < l {
-//        l = fTime.Sub(sTime)
-//    }
-//    resp.Body.Close()
+//   sTime := time.Now()
+//   resp, err := http.Get(url)
+//   fTime := time.Now()
+//   if err != nil || resp.StatusCode != 200 {
+//       return errors.New("Node not found")
+//   }
+//   l := time.Duration(4 * time.Second) // 4sec
+//   if fTime.Sub(sTime) < l {
+//       l = fTime.Sub(sTime)
+//   }
+//   resp.Body.Close()
 //
-//    return nil
+//   return nil
 //}

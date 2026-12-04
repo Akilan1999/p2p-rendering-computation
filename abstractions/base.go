@@ -43,7 +43,7 @@ func Init(customConfig interface{}) (config *Config.Config, err error) {
 
 // Start p2prc in a server mode
 func Start() (*gin.Engine, error) {
-	engine, err := server.Server()
+	engine, err := server.Server(true)
 	if err != nil {
 		return nil, err
 	}
